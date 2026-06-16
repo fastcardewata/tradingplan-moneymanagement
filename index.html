@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Trading Money Management</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-green: #059669;
+            --primary-hover: #047857;
+            --danger-red: #dc2626;
+            --danger-hover: #b91c1c;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --shadow-premium: 0 10px 25px rgba(5, 150, 105, 0.08);
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-green);
+            margin-bottom: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        /* Setings Section */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-premium);
+            border: 1px solid var(--border-color);
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary-green);
+        }
+
+        button.btn-set {
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 0 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        button.btn-set:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .stat-title {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .stat-value.text-green { color: var(--primary-green); }
+        .stat-value.text-red { color: var(--danger-red); }
+
+        /* Action Buttons */
+        .actions-container {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn-action {
+            padding: 1rem 2rem;
+            font-size: 1.125rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            transition: transform 0.1s, box-shadow 0.2s;
+            min-width: 150px;
+        }
+
+        .btn-action:active {
+            transform: scale(0.98);
+        }
+
+        .btn-win { background: var(--primary-green); box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3); }
+        .btn-win:hover { background: var(--primary-hover); }
+
+        .btn-loss { background: var(--danger-red); box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3); }
+        .btn-loss:hover { background: var(--danger-hover); }
+
+        .btn-reset { background: var(--text-main); }
+        .btn-reset:hover { background: #000000; }
+
+        /* History Table */
+        .history-card {
+            margin-top: 2rem;
+        }
+
+        .history-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+        }
+
+        .result-win { color: var(--primary-green); font-weight: 600; }
+        .result-loss { color: var(--danger-red); font-weight: 600; }
+
+        @media (max-width: 768px) {
+            .settings-grid, .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .actions-container {
+                flex-direction: column;
+            }
+            .btn-action {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>TRADING MONEY MANAGEMENT</h1>
+
+    <!-- Pengaturan Sistem -->
+    <div class="settings-grid">
+        <div class="card">
+            <div class="input-group">
+                <label>Set Modal Awal ($)</label>
+                <div class="input-wrapper">
+                    <input type="number" id="inputModal" value="50" min="1">
+                    <button class="btn-set" onclick="setModal()">Set</button>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="input-group">
+                <label>Set Risk / Loss ($)</label>
+                <div class="input-wrapper">
+                    <input type="number" id="inputRisk" value="5" min="1">
+                    <button class="btn-set" onclick="setRiskReward()">Set</button>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="input-group">
+                <label>Set Reward / Win ($)</label>
+                <div class="input-wrapper">
+                    <input type="number" id="inputReward" value="10" min="1">
+                    <button class="btn-set" onclick="setRiskReward()">Set</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Papan Statistik -->
+    <div class="stats-grid">
+        <div class="card stat-card">
+            <div class="stat-title">Tanggal</div>
+            <div class="stat-value text-green" id="displayTanggal">-</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-title">Modal Sekarang</div>
+            <div class="stat-value" id="displayModal">$50.00</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-title">Profit Hari Ini</div>
+            <div class="stat-value" id="displayProfit">$0.00</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-title">Total Win</div>
+            <div class="stat-value text-green" id="displayWinCount">0</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-title">Total Loss</div>
+            <div class="stat-value text-red" id="displayLossCount">0</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-title">Winrate</div>
+            <div class="stat-value" id="displayWinrate">0%</div>
+        </div>
+    </div>
+
+    <p style="text-align: center; font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1rem; font-weight: 600;">
+        Ideal maksimal 3-4 posisi per hari
+    </p>
+
+    <!-- Tombol Eksekusi -->
+    <div class="actions-container">
+        <button class="btn-action btn-win" id="btnWinTrade" onclick="addTrade('win')">WIN +$10</button>
+        <button class="btn-action btn-loss" id="btnLossTrade" onclick="addTrade('loss')">LOSS -$5</button>
+        <button class="btn-action btn-reset" onclick="resetDay()">RESET DAY</button>
+    </div>
+
+    <!-- Tabel Sejarah -->
+    <div class="card history-card">
+        <div class="history-title">Trade History</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Jam</th>
+                    <th>Result</th>
+                    <th>P/L</th>
+                    <th>Balance</th>
+                </tr>
+            </thead>
+            <tbody id="historyTableBody">
+                <!-- Data akan masuk ke sini melalui JavaScript -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Inisialisasi Variabel
+    let initialCapital = 50;
+    let currentCapital = 50;
+    let riskAmount = 5;
+    let rewardAmount = 10;
+    let winCount = 0;
+    let lossCount = 0;
+    
+    // Set Tanggal Hari Ini
+    document.getElementById('displayTanggal').innerText = new Date().toLocaleDateString('id-ID');
+
+    function formatCurrency(amount) {
+        return '$' + parseFloat(amount).toFixed(2);
+    }
+
+    function updateUI() {
+        // Update Statistik
+        document.getElementById('displayModal').innerText = formatCurrency(currentCapital);
+        
+        let profit = currentCapital - initialCapital;
+        let profitElement = document.getElementById('displayProfit');
+        profitElement.innerText = (profit >= 0 ? '+' : '') + formatCurrency(profit);
+        profitElement.className = 'stat-value ' + (profit >= 0 ? 'text-green' : 'text-red');
+
+        document.getElementById('displayWinCount').innerText = winCount;
+        document.getElementById('displayLossCount').innerText = lossCount;
+
+        // Hitung Winrate
+        let totalTrades = winCount + lossCount;
+        let winrate = totalTrades === 0 ? 0 : Math.round((winCount / totalTrades) * 100);
+        document.getElementById('displayWinrate').innerText = winrate + '%';
+    }
+
+    function setModal() {
+        let inputVal = document.getElementById('inputModal').value;
+        if (inputVal && inputVal > 0) {
+            initialCapital = parseFloat(inputVal);
+            currentCapital = initialCapital;
+            winCount = 0;
+            lossCount = 0;
+            document.getElementById('historyTableBody').innerHTML = '';
+            updateUI();
+        }
+    }
+
+    function setRiskReward() {
+        let riskVal = document.getElementById('inputRisk').value;
+        let rewardVal = document.getElementById('inputReward').value;
+
+        if (riskVal && riskVal > 0) riskAmount = parseFloat(riskVal);
+        if (rewardVal && rewardVal > 0) rewardAmount = parseFloat(rewardVal);
+
+        // Update teks tombol
+        document.getElementById('btnWinTrade').innerText = 'WIN +' + formatCurrency(rewardAmount);
+        document.getElementById('btnLossTrade').innerText = 'LOSS -' + formatCurrency(riskAmount);
+    }
+
+    function addTrade(result) {
+        let tradeTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        let plAmount = 0;
+        let resultText = '';
+        let resultClass = '';
+
+        if (result === 'win') {
+            currentCapital += rewardAmount;
+            winCount++;
+            plAmount = '+' + formatCurrency(rewardAmount);
+            resultText = 'WIN';
+            resultClass = 'result-win';
+        } else {
+            currentCapital -= riskAmount;
+            lossCount++;
+            plAmount = '-' + formatCurrency(riskAmount);
+            resultText = 'LOSS';
+            resultClass = 'result-loss';
+        }
+
+        updateUI();
+
+        // Tambah ke tabel riwayat
+        let tbody = document.getElementById('historyTableBody');
+        let row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${tradeTime}</td>
+            <td class="${resultClass}">${resultText}</td>
+            <td class="${resultClass}">${plAmount}</td>
+            <td><strong>${formatCurrency(currentCapital)}</strong></td>
+        `;
+        // Masukkan di baris paling atas
+        tbody.insertBefore(row, tbody.firstChild);
+    }
+
+    function resetDay() {
+        if(confirm("Anda yakin ingin mereset data hari ini? Modal akan dikembalikan ke nilai awal.")) {
+            currentCapital = initialCapital;
+            winCount = 0;
+            lossCount = 0;
+            document.getElementById('historyTableBody').innerHTML = '';
+            updateUI();
+        }
+    }
+
+    // Inisialisasi awal
+    setRiskReward();
+</script>
+
+</body>
+</html>
