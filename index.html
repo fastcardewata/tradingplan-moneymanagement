@@ -37,7 +37,7 @@ table{width:100%;border-collapse:collapse;min-width:680px;font-size:13px}
 th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #e8eef1;white-space:nowrap}
 th{color:#63738a;font-weight:700}td{color:#334155}
 .empty{text-align:center;color:#91a0b1;padding:24px}
-.small{font-size:12px;color:var(--muted);margin-top:10px}
+.small{font-size:12px;color:var(--muted);margin-top:10px}.delete-row{background:#fff0f0;color:#b42323;padding:7px 10px;font-size:12px}
 @media(max-width:760px){.grid,.metrics{grid-template-columns:1fr 1fr}.sessions{grid-template-columns:1fr}}
 @media(max-width:480px){.grid,.metrics{grid-template-columns:1fr}.wrap{padding:0 13px}.actions{flex-direction:column}}
 </style>
@@ -96,7 +96,7 @@ th{color:#63738a;font-weight:700}td{color:#334155}
       <div class="notice">Catat hasil setelah setup H4 + H1 benar-benar memenuhi aturan. Jika tidak ada setup, jangan catat transaksi.</div>
     </div>
     <div class="session">
-      <div class="session-head"><h2>20.00 — Sesi Malam</h2><span class="pill lock" id="nightStatus">TERKUNCI</span></div>
+      <div class="session-head"><h2>21.00 — Sesi Malam</h2><span class="pill lock" id="nightStatus">TERKUNCI</span></div>
       <div class="detail"><span>Lot</span><strong>0.02</strong></div>
       <div class="detail"><span>Jika WIN</span><strong class="green" id="nightWinText">+$20.00</strong></div>
       <div class="detail"><span>Jika LOSS</span><strong class="red" id="nightLossText">-$10.00</strong></div>
@@ -112,6 +112,7 @@ th{color:#63738a;font-weight:700}td{color:#334155}
     <p id="dailyRule">Aturan: maksimal 1 transaksi pagi dan 1 transaksi malam jika pagi WIN.</p>
     <div class="tools">
       <button class="secondary" id="exportBtn">Export CSV</button>
+      <button class="secondary" id="clearHistoryBtn">Hapus Semua History</button>
       <button class="dark" id="resetDayBtn">Reset Hari Ini</button>
     </div>
   </div>
@@ -120,8 +121,8 @@ th{color:#63738a;font-weight:700}td{color:#334155}
     <h2>Trade History</h2>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>TANGGAL</th><th>JAM</th><th>SESI</th><th>LOT</th><th>RESULT</th><th>P/L</th><th>BALANCE</th></tr></thead>
-        <tbody id="historyBody"><tr><td colspan="7" class="empty">Belum ada transaksi.</td></tr></tbody>
+        <thead><tr><th>TANGGAL</th><th>JAM</th><th>SESI</th><th>LOT</th><th>RESULT</th><th>P/L</th><th>BALANCE</th><th>AKSI</th></tr></thead>
+        <tbody id="historyBody"><tr><td colspan="8" class="empty">Belum ada transaksi.</td></tr></tbody>
       </table>
     </div>
     <p class="small">Data tersimpan di browser perangkat ini (local storage). Export CSV untuk membuat salinan cadangan.</p>
@@ -149,13 +150,28 @@ function record(session,result){
  const pl=result==='WIN'?(isMorning?settings.morningWin:settings.nightWin):-(isMorning?settings.morningLoss:settings.nightLoss);
  state.balance+=pl;state.todayPL+=pl;
  if(result==='WIN')state.wins++;else state.losses++;
- const now=new Date(),time=isMorning?'08:00':'20:00';
+ const now=new Date(),time=isMorning?'08:00':'21:00';
  state.history.unshift({date:state.date,time,session:isMorning?'Pagi':'Malam',lot,result,pl,balance:state.balance});
  if(isMorning)state.morning=result;else state.night=result;
  persist();render();
 }
+function recalculate(){
+ state.balance=Number(settings.capital)||0;
+ state.wins=0;state.losses=0;state.todayPL=0;state.morning=null;state.night=null;
+ state.history.slice().reverse().forEach(t=>{
+   state.balance+=Number(t.pl)||0;
+   if(t.result==='WIN')state.wins++;else if(t.result==='LOSS')state.losses++;
+   if(t.date===state.date){
+     state.todayPL+=Number(t.pl)||0;
+     if(t.session==='Pagi')state.morning=t.result;
+     if(t.session==='Malam')state.night=t.result;
+   }
+   t.balance=state.balance;
+ });
+}
 function render(){
  syncDay();
+ recalculate();
  $('dateValue').textContent=new Date(state.date+'T12:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric'});
  $('balanceValue').textContent=fmt(state.balance);
  $('todayValue').textContent=signed(state.todayPL);$('todayValue').className='value '+(state.todayPL>=0?'green':'red');
@@ -172,13 +188,23 @@ function render(){
  $('nightStatus').className='pill '+(nightOpen?'open':'lock');
  $('nightNotice').textContent=state.morning==='LOSS'?'Sesi pagi LOSS. Sesi malam terkunci sesuai aturan money management.':nightDone?'Sesi malam selesai. Tidak ada transaksi tambahan hari ini.':nightOpen?'Sesi pagi WIN. Sesi malam terbuka dengan lot 0.02.':'Sesi malam terbuka hanya jika sesi pagi WIN.';
  $('nightNotice').className='notice '+(nightOpen?'good':'bad');
- $('historyBody').innerHTML=state.history.length?state.history.map(t=>`<tr><td>${t.date}</td><td>${t.time}</td><td>${t.session}</td><td>${t.lot}</td><td class="${t.result==='WIN'?'green':'red'}"><b>${t.result}</b></td><td class="${t.pl>=0?'green':'red'}">${signed(t.pl)}</td><td>${fmt(t.balance)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">Belum ada transaksi.</td></tr>';
+ $('historyBody').innerHTML=state.history.length?state.history.map((t,i)=>`<tr><td>${t.date}</td><td>${t.time}</td><td>${t.session}</td><td>${t.lot}</td><td class="${t.result==='WIN'?'green':'red'}"><b>${t.result}</b></td><td class="${t.pl>=0?'green':'red'}">${signed(t.pl)}</td><td>${fmt(t.balance)}</td><td><button class="delete-row" data-delete="${i}" title="Hapus transaksi ini">Hapus</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">Belum ada transaksi.</td></tr>';
 }
 $('saveCapital').onclick=()=>setSetting('capital');$('saveMorningLoss').onclick=()=>setSetting('morningLoss');$('saveMorningWin').onclick=()=>setSetting('morningWin');$('saveNightLoss').onclick=()=>setSetting('nightLoss');$('saveNightWin').onclick=()=>setSetting('nightWin');$('saveFx').onclick=()=>setSetting('fx');
 $('morningWinBtn').onclick=()=>record('morning','WIN');$('morningLossBtn').onclick=()=>record('morning','LOSS');$('nightWinBtn').onclick=()=>record('night','WIN');$('nightLossBtn').onclick=()=>record('night','LOSS');
 $('resetDayBtn').onclick=()=>{if(!confirm('Reset status dan P/L hari ini? Riwayat dan saldo keseluruhan tetap disimpan.'))return;state.date=todayKey();state.todayPL=0;state.morning=null;state.night=null;persist();render();};
+$('historyBody').addEventListener('click',e=>{
+ const btn=e.target.closest('[data-delete]');if(!btn)return;
+ const index=Number(btn.dataset.delete);if(!Number.isInteger(index)||index<0||index>=state.history.length)return;
+ if(!confirm('Hapus transaksi ini? Saldo, win rate, dan status sesi akan dihitung ulang.'))return;
+ state.history.splice(index,1);recalculate();persist();render();
+});
+$('clearHistoryBtn').onclick=()=>{
+ if(!confirm('Hapus SELURUH riwayat transaksi? Saldo akan dikembalikan ke modal awal. Tindakan ini tidak bisa dibatalkan.'))return;
+ state.history=[];state.date=todayKey();recalculate();persist();render();
+};
 $('exportBtn').onclick=()=>{const rows=[['Tanggal','Jam','Sesi','Lot','Hasil','P/L USD','Balance USD'],...state.history.map(t=>[t.date,t.time,t.session,t.lot,t.result,t.pl.toFixed(2),t.balance.toFixed(2)])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='rosi-trading-history.csv';a.click();URL.revokeObjectURL(url);};
-read();loadInputs();render();
+read();syncDay();recalculate();persist();loadInputs();render();
 })();
 </script>
 </body>
